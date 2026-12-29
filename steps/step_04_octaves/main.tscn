@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://steps/step_04_octaves/terrain.gd" id="1_terrain"]
+[ext_resource type="Script" path="res://steps/step_04_octaves/view.gd" id="2_view"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_material"]
+sky_top_color = Color(0.25, 0.47, 0.78, 1)
+sky_horizon_color = Color(0.78, 0.85, 0.92, 1)
+sky_curve = 0.07
+ground_bottom_color = Color(0.78, 0.85, 0.92, 1)
+ground_horizon_color = Color(0.78, 0.85, 0.92, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_material")
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.76, 0.8, 0.88, 1)
+ambient_light_energy = 0.6
+tonemap_mode = 2
+ssao_enabled = true
+
+[sub_resource type="StandardMaterial3D" id="column_material"]
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+
+[sub_resource type="BoxMesh" id="column"]
+material = SubResource("column_material")
+
+[sub_resource type="MultiMesh" id="columns"]
+transform_format = 1
+use_colors = true
+mesh = SubResource("column")
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_terrain")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.707107, -0.454519, 0.541675, 0, 0.766044, 0.642788, -0.707107, -0.454519, 0.541675, 0, 60, 0)
+light_color = Color(1, 0.95, 0.86, 1)
+light_energy = 1.0
+shadow_enabled = true
+directional_shadow_split_1 = 0.06
+directional_shadow_split_2 = 0.18
+directional_shadow_split_3 = 0.45
+directional_shadow_max_distance = 900.0
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.788011, 0.615661, 0, -0.615661, 0.788011, 127, 394, 631)
+projection = 2
+size = 0.5359
+frustum_offset = Vector2(-0.2158, 0.0372)
+near = 1.0
+far = 1500.0
+
+[node name="Columns" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("columns")
+cast_shadow = 0
+
+[node name="View" type="CanvasLayer" parent="."]
+script = ExtResource("2_view")
+step_name = "Octaves"
+
+[node name="Back" type="ColorRect" parent="View"]
+offset_right = 1280.0
+offset_bottom = 80.0
+color = Color(0.11, 0.12, 0.15, 1)
+
+[node name="Text" type="Label" parent="View"]
+offset_left = 28.0
+offset_top = 12.0
+offset_right = 1260.0
+offset_bottom = 68.0
+theme_override_colors/font_color = Color(0.93, 0.94, 0.96, 1)
+theme_override_font_sizes/font_size = 30
+vertical_alignment = 1
+
+[node name="Frame" type="ColorRect" parent="View"]
+color = Color(0.11, 0.12, 0.15, 1)
+
+[node name="Picture" type="TextureRect" parent="View"]
+texture_filter = 1
+expand_mode = 1
+
+[node name="Marks" type="Control" parent="View"]
+mouse_filter = 2

@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://steps/step_01_value_noise/player.gd" id="1_player"]
+[ext_resource type="PackedScene" path="res://character/Model/character-medium.glb" id="2_model"]
+[ext_resource type="AnimationLibrary" path="res://character/Animations/idle.glb" id="3_idle"]
+[ext_resource type="AnimationLibrary" path="res://character/Animations/run.glb" id="4_run"]
+
+[sub_resource type="CapsuleShape3D" id="body_shape"]
+radius = 0.3
+height = 1.8
+
+[sub_resource type="SphereShape3D" id="arm_shape"]
+radius = 0.25
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_material"]
+sky_top_color = Color(0.25, 0.47, 0.78, 1)
+sky_horizon_color = Color(0.78, 0.85, 0.92, 1)
+sky_curve = 0.07
+ground_bottom_color = Color(0.78, 0.85, 0.92, 1)
+ground_horizon_color = Color(0.78, 0.85, 0.92, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_material")
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.76, 0.8, 0.88, 1)
+ambient_light_energy = 0.6
+tonemap_mode = 2
+ssao_enabled = true
+fog_enabled = true
+fog_light_color = Color(0.78, 0.85, 0.92, 1)
+fog_density = 0.002
+fog_sky_affect = 0.0
+
+[node name="Player" type="CharacterBody3D"]
+collision_layer = 2
+floor_snap_length = 0.4
+floor_max_angle = 0.9599311
+floor_snap_length = 0.6
+script = ExtResource("1_player")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("body_shape")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+transform = Transform3D(0.48, 0, 0, 0, 0.48, 0, 0, 0, 0.48, 0, 0, 0)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+root_node = NodePath("../Model")
+libraries/idle = ExtResource("3_idle")
+libraries/run = ExtResource("4_run")
+
+[node name="Ground" type="RayCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+target_position = Vector3(0, -2, 0)
+
+[node name="Rig" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9659258, 0.25881905, 0, -0.25881905, 0.9659258, 0, 1.5, 0)
+top_level = true
+
+[node name="Arm" type="SpringArm3D" parent="Rig"]
+shape = SubResource("arm_shape")
+spring_length = 5.0
+collision_mask = 1
+margin = 0.1
+
+[node name="Camera" type="Camera3D" parent="Rig/Arm"]
+current = true
+environment = SubResource("environment")
+fov = 65.0
+far = 1000.0
